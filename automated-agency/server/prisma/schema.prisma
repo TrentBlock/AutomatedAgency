@@ -1,0 +1,47 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Lead {
+  id              String   @id @default(uuid())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // 1. Data from Google Places API
+  businessName    String
+  phoneNumber     String?
+  formattedAddress String?
+  googleMapsUrl   String?
+  niche           String   // e.g., "HVAC", "Plumber"
+
+  // 2. Data from our Crawler
+  websiteUrl      String?
+  hasWebsite      Boolean  @default(false)
+  pageLoadTimeMs  Int?     // Good for pointing out slow sites
+  hasSsl          Boolean? // True if https
+
+  // 3. Data from AI "Vibe Check"
+  aiDesignScore   Int?     // 1-10 rating
+  aiFlawAnalysis  String?  // Bullet points of what's wrong
+  aiPitchHook     String?  // The cold email/call intro
+
+  // 4. Sales Pipeline Tracking
+  status          LeadStatus @default(NEW)
+  notes           String?
+}
+
+enum LeadStatus {
+  NEW
+  CRAWLING
+  ANALYZED
+  CONTACTED
+  MEETING_BOOKED
+  REJECTED
+  CLOSED
+}
